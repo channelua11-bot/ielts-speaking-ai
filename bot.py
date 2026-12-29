@@ -10,6 +10,7 @@ from aiogram.types import (
     PreCheckoutQuery
 )
 from google import genai
+from aiohttp import web
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
@@ -216,9 +217,20 @@ async def handle_voice(message: types.Message):
         if os.path.exists(file_path):
             os.remove(file_path)
 
+async def handle_ping(request):
+    return web.Response(text="Bot is alive!")
+
 async def main():
+    app = web.Application()
+    app.router.add_get("/", handle_ping)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.environ.get("PORT", 10000))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+
     await bot.delete_webhook(drop_pending_updates=True)
-    print("Бот запущен!")
+    print("Бот запущен 24/7!")
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
